@@ -1,9 +1,11 @@
 package camfija.mixin;
 
 import camfija.CamFija;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,7 +35,9 @@ public class CameraMixin {
         // Un planeo muy corto (menos de 8 ticks) no hunde la vista
         if (p.isFallFlying() && camfija$planeo < 8 && anterior > altura) {
             Vec3d ojo = p.getPos().add(0, anterior, 0);
-            if (p.getWorld().isSpaceEmpty(p, Box.of(ojo, 0.2, 0.2, 0.2))) altura = anterior;
+            // La telarana no tiene colision, por eso se revisa aparte
+            boolean tela = p.getWorld().getBlockState(BlockPos.ofFloored(ojo)).isOf(Blocks.COBWEB);
+            if (!tela && p.getWorld().isSpaceEmpty(p, Box.of(ojo, 0.2, 0.2, 0.2))) altura = anterior;
         }
 
         cameraY = altura;
